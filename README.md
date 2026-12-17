@@ -1,41 +1,65 @@
 # PHEV Energy and Thermal Management
 
-I developed a complete simulation framework for the coordinated energy and battery thermal management of a plug-in hybrid electric vehicle under the CLTC-P driving cycle. The project covers power-demand modeling, control-strategy development, parameter optimization, and dynamic-programming-based benchmarking.
+## [View the complete project on my research portfolio](https://zr057.github.io/projects/phev-energy-thermal.html)
 
-## Key Contributions
+I developed an end-to-end Python simulation for coordinated energy and battery thermal management of a plug-in hybrid electric vehicle under the CLTC-P driving cycle. The project connects vehicle-demand modeling, component efficiency, battery SOC, heat generation, cooling demand, online energy management, parameter studies, and an offline dynamic-programming benchmark.
 
-- Built a longitudinal vehicle dynamics model to calculate power demand from vehicle speed, acceleration, rolling resistance, aerodynamic drag, and road gradient.
-- Modeled engine fuel consumption, motor efficiency, battery state of charge, and first-order battery thermal dynamics.
-- Implemented three online energy-management strategies: CD-CS, ECMS, and thermal-constrained ECMS.
-- Added a battery-temperature penalty to the ECMS instantaneous cost function to balance energy efficiency and thermal safety.
-- Optimized the ECMS equivalence factor, SOC feedback coefficient, and temperature-penalty weight through parameter sweeps.
-- Developed a dynamic programming benchmark using discretized states and controls to evaluate the performance of thermal-constrained ECMS against a global optimum.
-- Created a unified evaluation pipeline covering fuel consumption, electrical energy consumption, equivalent fuel consumption, terminal SOC, peak battery temperature, and temperature-limit violations.
+## Engineering question
 
-## Control Methods
+How should engine and battery power be allocated when energy consumption, terminal SOC, battery temperature, and cooling demand all matter? The project treats these quantities as a coupled control problem rather than judging a strategy by direct fuel use alone.
 
-| Method | Implementation |
+## My work
+
+- Built a longitudinal vehicle model from speed, acceleration, rolling resistance, aerodynamic drag, and road gradient.
+- Modeled engine fuel consumption, motor/generator efficiency, battery current and SOC, first-order thermal dynamics, ambient heat transfer, and active cooling.
+- Implemented CD-CS, ECMS, Thermal ECMS, and dynamic programming.
+- Studied the ECMS equivalence factor, SOC-feedback coefficient, temperature-penalty weight, ambient temperature, initial SOC, and cooling power.
+- Created a unified evaluation pipeline covering fuel, electrical energy, cooling energy, comprehensive fuel, terminal SOC, peak temperature, and temperature-limit violations.
+- Used dynamic programming as an offline global reference to quantify the value of full-cycle preview.
+
+## Model and control structure
+
+| Layer | Main elements |
+| --- | --- |
+| Vehicle demand | CLTC-P speed trace, road load, acceleration, and wheel power |
+| Powertrain | Engine-generator set, DC bus, traction motor, and regenerative braking |
+| Battery state | Current, SOC, internal loss, and operating constraints |
+| Thermal state | Heat generation, ambient exchange, active cooling, and battery temperature |
+| Control | CD-CS, ECMS, Thermal ECMS, and dynamic programming |
+
+## Control methods
+
+| Method | Implementation and purpose |
 | --- | --- |
 | CD-CS | Switches between charge-depleting and charge-sustaining operation according to SOC thresholds |
-| ECMS | Converts electrical energy into equivalent fuel consumption and optimizes engine-battery power allocation at each time step |
-| Thermal ECMS | Adds a temperature-dependent penalty to ECMS to reduce battery loading at elevated temperatures |
-| Dynamic Programming | Uses SOC and battery temperature as states and engine power as the control input to obtain a global optimization benchmark |
+| ECMS | Converts electrical energy into equivalent fuel and minimizes instantaneous equivalent consumption with SOC feedback |
+| Thermal ECMS | Adds a temperature-dependent battery-power penalty and cooling demand to the ECMS objective |
+| Dynamic programming | Uses SOC and battery temperature as states and engine power as the control input to obtain an offline global benchmark |
 
-## Simulation Results
+## Reported online-strategy comparison
 
-Baseline comparison: 30 CLTC-P cycles, ambient temperature of 35 °C, initial SOC of 0.60, ECMS equivalence factor `s = 1.6`, and thermal penalty weight `w_T = 5.0`.
+The course report compares the three online strategies on the same reported **12.04 km** simulated segment at **35 °C**, with an initial SOC of **0.60**, ECMS equivalence factor `s = 1.6`, and Thermal ECMS penalty weight `w_T = 5.0`.
 
-| Strategy | Equivalent Fuel Consumption (L/100 km) | Final SOC | Peak Battery Temperature (°C) |
-| --- | ---: | ---: | ---: |
-| CD-CS | 7.05 | 0.569 | 35.3 |
-| ECMS | 22.32 | 0.694 | 36.5 |
-| Thermal ECMS | 14.09 | 0.612 | 35.0 |
+| Strategy | Fuel (L/100 km) | Electrical energy (kWh/100 km) | Comprehensive fuel (L/100 km) | Final SOC | Peak battery temperature |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CD-CS | 0.00 | 14.09 | 7.05 | 0.569 | 35.3 °C |
+| ECMS | 43.56 | -42.48 | 22.32 | 0.694 | 36.5 °C |
+| Thermal ECMS | 16.72 | -5.26 | 14.09 | 0.612 | 35.0 °C |
+
+The report defines comprehensive fuel as direct fuel plus electrical and cooling energy converted with a factor of `0.5`. Under the selected parameters, Thermal ECMS reduced large battery-current operation, limited peak temperature, and ended closest to the initial SOC among the online cases. The result should therefore be read as a balance among energy, SOC, and thermal behavior.
 
 ![Comparison of CD-CS, ECMS, and Thermal ECMS](strategy_comparison.png)
 
-Under the selected parameters, Thermal ECMS limited the peak battery temperature to 35.0 °C and maintained the final SOC closer to its initial value than the other strategies.
+## Dynamic-programming benchmark
 
-## Repository Structure
+| Strategy | Comprehensive fuel | Interpretation |
+| --- | ---: | --- |
+| Thermal ECMS | 13.98 L/100 km | Causal online strategy |
+| Dynamic programming | **7.05 L/100 km** | Offline global reference |
+
+Under the same vehicle model, initial state, driving condition, and energy-conversion method, dynamic programming reduced comprehensive fuel by approximately **49.6%** relative to Thermal ECMS. The comparison quantifies the value of full-cycle preview; it does not imply that the offline solution can be directly deployed in real time.
+
+## Repository structure
 
 | File | Description |
 | --- | --- |
@@ -44,13 +68,19 @@ Under the selected parameters, Thermal ECMS limited the peak battery temperature
 | `ecms_dual_soc.py` | ECMS evaluation with different initial SOC values |
 | `aecms_parameter_optimization.py` | Adaptive ECMS parameter sweep and optimization |
 | `strategy_comparison.py` | Unified comparison of CD-CS, ECMS, and Thermal ECMS |
-| `dp_thermal_ecms_evaluation.py` | Dynamic programming benchmark and Thermal ECMS evaluation |
-| `course_design_report.pdf` | Full methodology, mathematical models, and results |
+| `dp_thermal_ecms_evaluation.py` | Dynamic-programming benchmark and Thermal ECMS evaluation |
+| `course_design_report.pdf` | Full methodology, mathematical models, and reported results |
 
-## Technical Stack
+## Technical stack
 
 Python, NumPy, pandas, SciPy, and Matplotlib.
 
+## Scope and next steps
+
+- Component maps and thermal parameters are simplified and should be calibrated with measured vehicle data.
+- Additional driving cycles, temperatures, and matched terminal-SOC comparisons would strengthen generalization.
+- Hardware-in-the-loop testing would be the next step toward evaluating real-time feasibility.
+
 ## Author
 
-Zhang Rong | Intelligent Vehicle Engineering | July 2026
+Rong Zhang · Intelligent Vehicle Engineering · July 2026 · [Research portfolio](https://zr057.github.io)
