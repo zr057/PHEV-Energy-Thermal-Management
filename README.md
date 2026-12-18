@@ -2,7 +2,25 @@
 
 ## [View the complete project on my research portfolio](https://zr057.github.io/projects/phev-energy-thermal.html)
 
+**Independent course design · Python simulation · July 2026**
+
 I developed an end-to-end Python simulation for coordinated energy and battery thermal management of a plug-in hybrid electric vehicle under the CLTC-P driving cycle. The project connects vehicle-demand modeling, component efficiency, battery SOC, heat generation, cooling demand, online energy management, parameter studies, and an offline dynamic-programming benchmark.
+
+## Quick start
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python strategy_comparison.py
+```
+
+Run the offline benchmark separately with:
+
+```bash
+python dp_thermal_ecms_evaluation.py
+```
 
 ## Engineering question
 
@@ -57,7 +75,7 @@ The report defines comprehensive fuel as direct fuel plus electrical and cooling
 | Thermal ECMS | 13.98 L/100 km | Causal online strategy |
 | Dynamic programming | **7.05 L/100 km** | Offline global reference |
 
-Under the same vehicle model, initial state, driving condition, and energy-conversion method, dynamic programming reduced comprehensive fuel by approximately **49.6%** relative to Thermal ECMS. The comparison quantifies the value of full-cycle preview; it does not imply that the offline solution can be directly deployed in real time.
+The dedicated DP evaluation reports an approximately **49.6%** reduction relative to its accompanying Thermal ECMS run. This benchmark is reported separately from the online-strategy table above: the two Thermal ECMS values come from different evaluation outputs and should not be read as the same run. The result quantifies the value of full-cycle preview; it does not imply that the offline solution can be directly deployed in real time.
 
 ## Repository structure
 
@@ -69,7 +87,7 @@ Under the same vehicle model, initial state, driving condition, and energy-conve
 | `aecms_parameter_optimization.py` | Adaptive ECMS parameter sweep and optimization |
 | `strategy_comparison.py` | Unified comparison of CD-CS, ECMS, and Thermal ECMS |
 | `dp_thermal_ecms_evaluation.py` | Dynamic-programming benchmark and Thermal ECMS evaluation |
-| `course_design_report.pdf` | Full methodology, mathematical models, and reported results |
+| `requirements.txt` | Python dependencies |
 
 ## Technical stack
 
@@ -80,6 +98,7 @@ Python, NumPy, pandas, SciPy, and Matplotlib.
 - Component maps and thermal parameters are simplified and should be calibrated with measured vehicle data.
 - Additional driving cycles, temperatures, and matched terminal-SOC comparisons would strengthen generalization.
 - Hardware-in-the-loop testing would be the next step toward evaluating real-time feasibility.
+- The repository does not claim that the offline dynamic-programming solution is directly deployable.
 
 ## Author
 
